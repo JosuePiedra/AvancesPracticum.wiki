@@ -30,6 +30,6 @@
 ## Top 10 películas con más presupuesto
 ![budgetBC](https://user-images.githubusercontent.com/92841886/215609889-265e882f-6bbb-4e7e-8dce-313e536ee422.png)
 
-## Frecuencia de los años que más películas han tenido
+## Frecuencia de los años que más películas se han publicado
 ![histoYear](https://user-images.githubusercontent.com/92841886/215610104-a04e2823-80a3-4e82-ac36-14301a064e1c.png)
 
