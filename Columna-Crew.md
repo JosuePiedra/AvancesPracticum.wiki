@@ -75,8 +75,17 @@ Si se introduce está cadena dentro del patrón, los grupos de captura obtendrí
 - , Representa con una comilla doble.
 
 El último patron busca aquellas cadena que comienza con dos puntos (:) seguido de un espacio en blanco y una cadena entre comillas que contiene cualquier carácter, seguido de una coma (','). Por ejemplo: 
-: '"ID",
+> : '"ID",
 
+Una vez identificados los diferentes patrones, se los debe aplicar al JSON Crew. Para esto se empleó la función ".replaceAllIn", de la siguiente forma: 
+<img width="813" alt="Captura de Pantalla 2023-02-08 a la(s) 12 40 11" src="https://user-images.githubusercontent.com/92841886/217609103-e1287ba0-08e6-4b61-ad77-ee05b6a9bc6a.png">
+
+La función ".replaceAllIn" se la emplea a los diferentes patrones, para encontrarlos dentro de la variable que almacene la columna _Crew_. Como primer argumento de la función se otorga el valor en donde se buscará el patrón y, como segundo argumento, el valor por el que se reemplazará la cadena que coincida con el patrón. En este caso, según el patrón de búsqueda, se le aplicará un reemplazó. 
+
+Cuando se capturé caracteres que coincidan con el primer y tercer patrón se reemplazará dentro del grupo de captura las comillas simples por "-u0022". Mientras que, cuando se aplica al segundo patrón de búsqueda, se reemplazará en el grupo de captura las comillas simples por "u0027".
+
+Finalmente, para trabajarlos se debe realizar nuevamente los replace previamente realizados. Y castear la columna a JSON, así el json _Crew_ estaría listo a trabajarse. 
+<img width="547" alt="Captura de Pantalla 2023-02-08 a la(s) 13 29 05" src="https://user-images.githubusercontent.com/92841886/217619839-e3f8b90c-bf65-4ef1-bb0b-ee02c4e67be9.png">
 
 
 
