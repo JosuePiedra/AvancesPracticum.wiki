@@ -91,7 +91,9 @@ Finalmente, para trabajarlos se debe realizar nuevamente los replace previamente
 
 # Limpieza de la columna CAST
 
-Cast es uno de las columnas que presenta mayor reto para la manipulación de datos. Esto es debido a la forma en la que los datos están almacenados. Como su nombre lo dice, se tiene información del reparto de la película pero esta almacenada en forma de un string, sin ningún separador. Para esto se aplicaron dos diferentes tipos de limpieza, a continuación se presentará cada una de ellas, y sus limitaciones presentadas: 
+Cast es uno de las columnas que presenta mayor reto para la manipulación de datos. Esto es debido a la forma en la que los datos están almacenados. Como su nombre lo dice, se tiene información del reparto de la película pero esta almacenada en forma de un string, sin ningún separador. Entonces, el problema yace cuando existen nombres que están conformados por 1 solo nombre (Pelé) u otros nombres que están conformados por más de dos nombres. 
+
+No existe una forma en la que se pueda aplicar un algoritmo para saber esto. Sin embargo, a continuación se presenta dos soluciones que se emplearon: 
 
 ## WebService 
 
@@ -133,3 +135,79 @@ Se aplica lo que se presento anteriormente. Se extrae la columna _Cast_, despué
 Ahora bien, lo que la API hace es encontrar los nombres de actores dentro de las cadena de texto enviado, por ejemplo: Pasamos de (Tim Roth Antonio Banderas Jennifer Beals Madonna Marisa Tomei), a: Tim Roth, Antonio Banderas, Jennifer Beals, Madonna, Marisa Tomei. Sin embargo, dentro del parámetro tt, se colocó la función "e" que significa "expansión de entidades". Lo que realmente devuelve es un Json que contiene el nombre del actor y más información del mismo. Es por eso que se debe realizar lo siguiente: 
 
 Se mapea los valores a JsonValues, se coloca la herramienta _Try_ para que capturé, en caso de existir, excepciones. Se filtra aquellos que han logrado convertirse y finalmente con el .get se los obtiene. Después se debe especificar que valor del JSON se va a extraer, en este caso, "entity_list". Finalmente, donde se encuentra el nombre, en este caso "form".
+
+## Reemplazo de carácteres
+
+Otra forma, mucho más lenta y rudimentaria es la búsqueda y reemplazo de carácteres. Básicamente lo que se busca obtener con esta solución es que todos las listas terminen con un número par de nombres. Para posteriormente, utilizar una función que agrupe los nombres de dos en dos. Por ejemplo: 
+
+> (Tim Roth Antonio Banderas Jennifer Beals Madonna Marisa Tomei)
+
+Y, obtener: 
+
+> (Tim Roth Antonio Banderas Jennifer Beals Madonna ^ Marisa Tomei)
+
+Dentro de Madonna, reemplazo un espacio en blanco (" ") por un espacio en blanco seguido del carácteres potencia seguido de un espacio en blanco (" ^ "). Si a esta lista reemplazada le aplicamos la función de agrupar de dos en dos, obtenemos lo siguiente: 
+
+> (Tim Roth), (Antonio Banderas), (Jennifer Beals), (Madonna ^), (Marisa Tomei)
+
+Obteniendo de está forma una separación de los nombres. Existían tres casos diferentes: 
+
+### Patrones
+
+Existen patrones dentro de los nombres, por ejemplo, cuándo se utiliza _Jr._ la gran mayoría de casos es un nombre que contiene dos nombres previos. Este es el caso de Robert Downeey Jr. o Cuba Gooding Jr. Algunos otros casos de subfijos o prefijos son 
+
+> _de_ : Guillermo De Toro, Maria de Cisne, etc. 
+> Van : Jean-Claude Van Damme 
+
+Por ende, dependiendo del patrón encontrado se colocaba un reemplazo. A continuación se presenta un ejemplo: 
+
+<img width="229" alt="Captura de Pantalla 2023-02-09 a la(s) 04 39 47" src="https://user-images.githubusercontent.com/92841886/217775343-5a1e03c9-b2eb-4791-b712-d8ab6898babc.png">
+
+### Un solo nombre
+
+Es igual a la función que se acaba de mostrar. Cuándo existían personas con un solo nombre, lo que se hacía ere un _.Replace_, se ponía el nombre único como primer argumento, y como segundo cambiar el espacio en blanco en " ^ ". 
+
+Por ejemplo: 
+
+<img width="316" alt="Captura de Pantalla 2023-02-09 a la(s) 04 40 24" src="https://user-images.githubusercontent.com/92841886/217775508-e7c98bdb-8286-4538-996e-2c56f3192df0.png">
+
+
+### Nombre de tres cadenas
+
+Finalmente, existen nombres que manualmente es imposible el encontrarle patrones. Pues, esto entra dentro del campo de procesamiento de lenguaje natural (cosa que emplea el WebService previamente mencionado). La única solución es ir encontrando cada uno de los nombres que contengan tres cadenas e ir reemplazándoos manualmente.
+
+<img width="636" alt="Captura de Pantalla 2023-02-09 a la(s) 04 44 27" src="https://user-images.githubusercontent.com/92841886/217776568-2ba7fa3b-99f9-4b8f-9b95-b746c7c43612.png">
+
+Para ir encontrando que nombres faltaban por unir, lo que se hacía era lo siguiente: 
+
+<img width="625" alt="Captura de Pantalla 2023-02-09 a la(s) 04 47 08" src="https://user-images.githubusercontent.com/92841886/217777301-c7b87438-c287-4ab7-9311-909e39ed8882.png">
+
+Dentro de tempCast se tenía es la columna de datos de la columna Cast. Lo que se hacia era dividir la cadena de texto por cada espacio en blanco. Si se tenía: 
+
+> (Tim Roth Antonio Banderas Jennifer Beals Madonna Marisa Tomei)
+
+Se convertía en: 
+
+> (Timm, Roth, Antonio, Banderas, Jennifer, Beals, Madonna, Marisa, Tomei)
+
+Posteriormente, se obtenía el tamaño de esta lista y se imprimía solo aquellas lista en la que el tamaño era impar. Lo que significa que había un nombre que no podía separarse en dos nombres. En el ejemplo propuesto, se observa que el tamaño es de impar (9) lo que se realiza es la búsqueda manual del nombre a ser modificado y se aplica el replace necesario:
+
+> (Timm, Roth, Antonio, Banderas, Jennifer, Beals, Madonna, ^ ,Marisa, Tomei)
+
+Obteniendo de esta forma un número par del tamaño del mismo.
+
+
+## Limitaciones 
+
+En el caso del WebService, él conectarse y pedir la transformación de datos es demasiado lenta. Esto genera que en muchos de los casos el tiempo de corrida del programa falle y sea imposible finalizar con la conversión de todos los nombres. También, existían ocaciones en las que extraía nombres tipo: De, la o los, cosa que no es correcta. 
+
+Por otro lado, la conversión manual es mucho más laboriosa, además, no es del todo perfecta. Si dentro de una lista se tiene dos nombres conformados por cuatro palabras y dos con una sola la búsqueda de nombres erróneos no lo encontraría. Existe una gran diferencia de la cantidad de cast que se obtiene con estas dos búsquedas. 
+
+
+# Limpieza de la columna Genre
+
+Finalmente, se tenía una situación parecida a la de _Cast_ en la columna _Genre_ solo que en una menor escala. Se intenta extraer cada uno de los genres, solo que estos se encuentran en forma de String. Sin embargo, el único género que esta conformado por dos palabras es Science Fiction: 
+
+<img width="877" alt="Captura de Pantalla 2023-02-09 a la(s) 05 03 00" src="https://user-images.githubusercontent.com/92841886/217781172-a18cb222-d150-46a0-bd6b-751e2cb70735.png">
+
+Lo que se hace es separar en cada espacio en blanco el nombre de un género. Posteriormente, se filtra aquellos que no sean 'Science' y se agrupan a todos por identidad, en ese momento se hace un _.Replace_ y ser intercambia "Fiction" por "Science".
