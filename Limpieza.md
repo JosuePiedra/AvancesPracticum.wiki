@@ -32,7 +32,7 @@ Donde:
 - (.?) : Busca un grupo de caracteres de cualquier tipo (.) y lo hace de manera no greedy (?). Una búsqueda greedy, trata de encontrar el máximo posible de patrones en lo que se cumple el patrón. Por ende, una búsqueda no greedy intenta coincidir con el mínimo número de caracteres. 
 - ",)" : Representa el valor literal de una coma seguida de un paréntesis. Este es el delimitador  del patrón. 
 
-Por ende, lo que hace esta función regular es buscar una cadena que comience con un espacio en blanco seguido de una cadena literal que se encuentra entre comillas. 
+Por ende, lo que hace esta función regular es buscar una cadena que comience con un espacio en blanco seguido de una cadena literal que se encuentra entre comillas y finalicé en coma. 
 A continuación se muestra un ejemplo de este patrón: 
 
 > _"Josué Piedra", cómo estas
@@ -108,6 +108,7 @@ MeaningCloud es una plataforma de procesamiento de lenguaje natural que ofrece u
 ### Procedimiento
 
 Para tener una respuesta las consultas hacia el MeaningCloud se debe exportar la siguiente librería:
+
 <img width="214" alt="Captura de Pantalla 2023-02-09 a la(s) 01 24 40" src="https://user-images.githubusercontent.com/92841886/217734459-faa62888-5b54-4134-bb79-a03872b2b2f8.png">
 
 Y el código es el siguiente: 
@@ -124,7 +125,7 @@ Este es un método en Scala que hace una solicitud POST a un API de MeaningCloud
   
 >tt = Es un parámetro que indica el tipo de texto que se está enviando. "e" significa "expansión de entidades". 
 
-Posteriormente, Thread.sleep(1000) produce una pausa de 1 segundo en el método antes de continuar, esto lo hace para lo que procede en el código. Si el código de estado de la respuesta es 200 (que significa éxito), devuelve la respuesta como una "Option" que contiene el texto de la respuesta, de lo contrario devuelve una "Option.empty", lo que significa que no se recibió una respuesta válida. Esta es la razón para que se hace que el método descanse 1 segundo, para que pueda verificar que la respuesta recibida es correcta o no. 
+Posteriormente, Thread.sleep(1000) produce una pausa de 1 segundo en el método antes de continuar, esto lo hace para lo que procede en el código. Si el estado del código de la respuesta es 200 (que significa éxito), devuelve la respuesta como una "Option" que contiene el texto de la respuesta, de lo contrario devuelve una "Option.empty", lo que significa que no se recibió una respuesta válida. Esta es la razón para que se hace que el método descanse 1 segundo, para que pueda verificar que la respuesta recibida es correcta o no. 
 
 Esta es la forma en la que el API trabaja, ahora se debe aplicar la función hacía la columna Cast. A continuación se muestra el código: 
 
