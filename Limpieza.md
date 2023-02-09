@@ -1,4 +1,4 @@
-# Manejo de la columna CREW
+# Limpieza de la columna CREW
 
 La columna CREW, es una columna de tipo JSON. La dificulta de la misma yace en la forma en que se encuentra construida. A continuación, se presenta un extracto del JSON Crew de la película "My Date with Drew" con ID 25975.
 
@@ -89,5 +89,47 @@ Finalmente, para trabajarlos se debe realizar nuevamente los replace previamente
 
 <img width="547" alt="Captura de Pantalla 2023-02-08 a la(s) 13 29 05" src="https://user-images.githubusercontent.com/92841886/217619839-e3f8b90c-bf65-4ef1-bb0b-ee02c4e67be9.png">
 
+# Limpieza de la columna CAST
 
+Cast es uno de las columnas que presenta mayor reto para la manipulación de datos. Esto es debido a la forma en la que los datos están almacenados. Como su nombre lo dice, se tiene información del reparto de la película pero esta almacenada en forma de un string, sin ningún separador. Para esto se aplicaron dos diferentes tipos de limpieza, a continuación se presentará cada una de ellas, y sus limitaciones presentadas: 
 
+## WebService 
+
+### ¿Qué es un WebService?
+
+Un WebService es una aplicación o recurso informático que se encuentra en la web y que se puede acceder a través de un protocolo estándar como HTTP. Para este caso se utilizará un WebService para consultar actores en una aplicación en línea que permite acceder y obtener información sobre actores de manera programática a través de una API. El WebService escogido se llama MeaningCloud.
+
+### ¿MeaningCloud? 
+
+MeaningCloud es una plataforma de procesamiento de lenguaje natural que ofrece una amplia gama de soluciones basadas en la nube para el análisis de texto y el tratamiento del lenguaje natural.
+
+### Procedimiento
+
+Para tener una respuesta las consultas hacia el MeaningCloud se debe exportar la siguiente librería:
+<img width="214" alt="Captura de Pantalla 2023-02-09 a la(s) 01 24 40" src="https://user-images.githubusercontent.com/92841886/217734459-faa62888-5b54-4134-bb79-a03872b2b2f8.png">
+
+Y el código es el siguiente: 
+
+<img width="632" alt="Captura de Pantalla 2023-02-09 a la(s) 01 29 50" src="https://user-images.githubusercontent.com/92841886/217735321-9b2cadc2-1a01-4b36-8f74-5542bb7ae9eb.png">
+
+Este es un método en Scala que hace una solicitud POST a un API de MeaningCloud y devuelve una respuesta. Para que la API funciones correctamente se debe otorgar un valor a los siguientes parámetros:
+
+> Key = El API necesita una llave para acceder al servicio, la llave se la encuentra dentro de la página de Meaning Club.
+
+>lang = Se debe especificar un idioma con el que el API trabajará. Existen algunos además del Inglés
+
+>txt = Es el parámetro que recibirá el API, en este caso, se le pasara cada fila de cast.
+  
+>tt = Es un parámetro que indica el tipo de texto que se está enviando. "e" significa "expansión de entidades". 
+
+Posteriormente, Thread.sleep(1000) produce una pausa de 1 segundo en el método antes de continuar, esto lo hace para lo que procede en el código. Si el código de estado de la respuesta es 200 (que significa éxito), devuelve la respuesta como una "Option" que contiene el texto de la respuesta, de lo contrario devuelve una "Option.empty", lo que significa que no se recibió una respuesta válida. Esta es la razón para que se hace que el método descanse 1 segundo, para que pueda verificar que la respuesta recibida es correcta o no. 
+
+Esta es la forma en la que el API trabaja, ahora se debe aplicar la función hacía la columna Cast. A continuación se muestra el código: 
+
+<img width="649" alt="Captura de Pantalla 2023-02-09 a la(s) 01 46 58" src="https://user-images.githubusercontent.com/92841886/217738207-62f17b01-d87c-43cf-a3de-6ee1b3cf6dab.png">
+
+Se aplica lo que se presento anteriormente. Se extrae la columna _Cast_, después se filtra aquellas columnas que se encuentran vacías y se les aplica una herramienta que se llama _StringContext.processEscapes_ esto debido a que hay carácteres que se encuentra en forma de unicode por ejemplo en vez de "á" se tendría "\\u00e1" esta función los convierte a carácteres normales. Una vez hecha esta transformación mapeamos nuestra lista y enviamos a cada uno de los valores a la función que hace todo el procesa de conexión del API. 
+
+Ahora bien, lo que la API hace es encontrar los nombres de actores dentro de las cadena de texto enviado, por ejemplo: Pasamos de (Tim Roth Antonio Banderas Jennifer Beals Madonna Marisa Tomei), a: Tim Roth, Antonio Banderas, Jennifer Beals, Madonna, Marisa Tomei. Sin embargo, dentro del parámetro tt, se colocó la función "e" que significa "expansión de entidades". Lo que realmente devuelve es un Json que contiene el nombre del actor y más información del mismo. Es por eso que se debe realizar lo siguiente: 
+
+Se mapea los valores a JsonValues, se coloca la herramienta _Try_ para que capturé, en caso de existir, excepciones. Se filtra aquellos que han logrado convertirse y finalmente con el .get se los obtiene. Después se debe especificar que valor del JSON se va a extraer, en este caso, "entity_list". Finalmente, donde se encuentra el nombre, en este caso "form".
