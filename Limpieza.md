@@ -113,7 +113,22 @@ Para tener una respuesta las consultas hacia el MeaningCloud se debe exportar la
 
 Y el código es el siguiente: 
 
-<img width="632" alt="Captura de Pantalla 2023-02-09 a la(s) 01 29 50" src="https://user-images.githubusercontent.com/92841886/217735321-9b2cadc2-1a01-4b36-8f74-5542bb7ae9eb.png">
+```Scala
+  def actorsNames(dataRaw: String): Option[String] = {
+    val response: Response = requests
+      .post("http://api.meaningcloud.com/topics-2.0",
+        data = Map("key" -> "Key",
+          "lang" -> "en",
+          "txt" -> dataRaw,
+          "tt" -> "e"),
+        headers = Map("content-type" -> "application/x-www-form-urlencoded"))
+    Thread.sleep(1000)
+    if (response.statusCode == 200) {
+      Option(response.text)
+    } else
+      Option.empty
+  }
+```
 
 Este es un método en Scala que hace una solicitud POST a un API de MeaningCloud y devuelve una respuesta. Para que la API funciones correctamente se debe otorgar un valor a los siguientes parámetros:
 
